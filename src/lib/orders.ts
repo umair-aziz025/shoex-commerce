@@ -142,6 +142,7 @@ export type PlaceOrderInput = QuoteInput & {
   city?: unknown;
   address?: unknown;
   paymentMethod?: unknown;
+  paymentRef?: unknown;
   expectedTotal?: number;
 };
 
@@ -163,6 +164,15 @@ export async function placeOrder(input: PlaceOrderInput, userId: string) {
         ? input.paymentMethod
         : null;
   if (!paymentMethod) throw new BagError("Choose a valid payment method.");
+  // A transfer can only be confirmed against a slip number, so it is required there.
+  const paymentRef = clean(input.paymentRef, 60);
+  if (paymentMethod === "Bank transfer") {
+    if (!/^[A-Za-z0-9 .\-/]{4,60}$/.test(paymentRef)) {
+      throw new BagError("Enter the transfer reference or transaction ID (4–60 letters, digits or dashes).");
+    }
+  } else if (paymentRef) {
+    throw new BagError("Payment reference applies to bank transfers only.");
+  }
 
   // A stale session can carry a user id that no longer exists in the database.
   const account = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
@@ -217,6 +227,7 @@ export async function placeOrder(input: PlaceOrderInput, userId: string) {
             total: quote.total,
             delivery: quote.delivery,
             paymentMethod,
+            paymentRef,
             items: JSON.stringify(lines),
             coupon: quote.coupon,
             couponSavings: quote.coupon_savings,
@@ -238,7 +249,7 @@ export async function placeOrder(input: PlaceOrderInput, userId: string) {
     throw error;
   }
 
-  return { id, paymentMethod, ...quote };
+  return { id, paymentMethod, paymentRef, ...quote };
 }
 
 export function mapOrder(o: {
@@ -253,6 +264,7 @@ export function mapOrder(o: {
   status: string;
   paymentMethod: string;
   paymentStatus: string;
+  paymentRef: string;
   items: string;
   created: Date;
   coupon: string;
@@ -271,6 +283,7 @@ export function mapOrder(o: {
     status: o.status,
     paymentMethod: o.paymentMethod,
     paymentStatus: o.paymentStatus,
+    paymentRef: o.paymentRef,
     items: JSON.parse(o.items),
     created: o.created.toISOString().replace("T", " ").slice(0, 19),
     coupon: o.coupon,

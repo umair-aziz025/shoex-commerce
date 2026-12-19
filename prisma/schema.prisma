@@ -80,6 +80,7 @@ model Order {
   status        String   @default("Placed")
   paymentMethod String   @default("COD") // COD | Bank transfer
   paymentStatus String   @default("Unpaid") // Unpaid | Paid | Refunded
+  paymentRef    String   @default("") // transfer slip / transaction id given by the customer
   items         String // JSON array of order lines
   created       DateTime @default(now())
   coupon        String   @default("")

@@ -64,7 +64,7 @@ export function OrderDetails({ order }: { order: OrderView }) {
       ))}
       <div className="bill">
         <div>
-          Payment <span>{order.paymentMethod} · {order.paymentStatus}</span>
+          Payment <span>{order.paymentMethod} · {order.paymentStatus}{order.paymentRef ? ` · ${order.paymentRef}` : ""}</span>
         </div>
         <div>
           Original subtotal <span>{money(subtotal + savings)}</span>
@@ -120,6 +120,7 @@ export function OrderDetails({ order }: { order: OrderView }) {
       ) : (
         <strong>
           {order.status} · {order.paymentMethod} · {order.paymentStatus}
+          {order.paymentRef ? ` · ${order.paymentRef}` : ""}
         </strong>
       )}
     </div>

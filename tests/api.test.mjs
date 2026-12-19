@@ -122,13 +122,28 @@ assert.equal(
 );
 let [, paidOrder] = await request(
   "/api/order",
-  { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Bank transfer", items: [{ variant: v.id, qty: 1 }] },
+  { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Bank transfer", paymentRef: "HBL-778812/TX 90", items: [{ variant: v.id, qty: 1 }] },
   "POST",
   customer,
 );
 assert.equal(paidOrder.paymentMethod, "Bank transfer");
+assert.equal(paidOrder.paymentRef, "HBL-778812/TX 90");
+// A transfer needs a plausible reference; COD must not carry one.
+assert.equal(
+  (await request("/api/order", { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Bank transfer", items: [{ variant: v.id, qty: 1 }] }, "POST", customer))[0],
+  400,
+);
+assert.equal(
+  (await request("/api/order", { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Bank transfer", paymentRef: "<script>", items: [{ variant: v.id, qty: 1 }] }, "POST", customer))[0],
+  400,
+);
+assert.equal(
+  (await request("/api/order", { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "COD", paymentRef: "123456", items: [{ variant: v.id, qty: 1 }] }, "POST", customer))[0],
+  400,
+);
 const tracked = (await request("/api/track?id=" + paidOrder.id, null, "GET", customer))[1];
 assert.equal(tracked.paymentMethod, "Bank transfer");
+assert.equal(tracked.paymentRef, "HBL-778812/TX 90");
 assert.equal(tracked.paymentStatus, "Unpaid");
 // Invalid or skipping transitions are rejected.
 assert.equal((await request("/api/admin/order", { id: paidOrder.id, paymentStatus: "Refunded" }, "POST", admin))[0], 400);
@@ -140,7 +155,7 @@ assert.equal((await request("/api/track?id=" + paidOrder.id, null, "GET", custom
 // Cancelling a paid order refunds it.
 assert.equal((await request("/api/admin/order", { id: paidOrder.id, status: "Cancelled" }, "POST", admin))[0], 200);
 assert.equal((await request("/api/track?id=" + paidOrder.id, null, "GET", customer))[1].paymentStatus, "Refunded");
-console.log("PASS: payment method validation, payment transitions, authorization and refund on cancel");
+console.log("PASS: payment method and reference validation, payment transitions, authorization and refund on cancel");
 
 // --- product CRUD and validation -----------------------------------------
 let [c, p] = await request(

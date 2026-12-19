@@ -47,6 +47,7 @@ export type OrderView = {
   status: string;
   paymentMethod: string;
   paymentStatus: string;
+  paymentRef: string;
   items: OrderLine[];
   created: string;
   coupon: string;

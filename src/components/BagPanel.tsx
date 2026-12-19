@@ -44,6 +44,11 @@ export function BagPanel({ catalog, onBrowse }: { catalog: ProductView[]; onBrow
           <div>
             Payment <span>{receipt.paymentMethod} · {receipt.paymentStatus}</span>
           </div>
+          {receipt.paymentRef ? (
+            <div>
+              Reference <span>{receipt.paymentRef}</span>
+            </div>
+          ) : null}
         </div>
         {receipt.paymentMethod === "Bank transfer" ? <BankDetails amount={receipt.total} /> : null}
         <Bill
@@ -338,6 +343,7 @@ function Checkout({
         couponSavings: data.coupon_savings,
         paymentMethod: data.paymentMethod,
         paymentStatus: "Unpaid",
+        paymentRef: data.paymentRef ?? "",
         items: lines.map((x) => ({
           variant: x.variant,
           name: x.p?.name ?? "",
@@ -404,7 +410,20 @@ function Checkout({
             ))}
           </fieldset>
           {draft.paymentMethod === "Bank transfer" ? (
-            <BankDetails amount={quote ? quote.total : subtotal + delivery} />
+            <>
+              <BankDetails amount={quote ? quote.total : subtotal + delivery} />
+              <label>
+                Transfer reference / transaction ID
+                <input
+                  name="paymentRef"
+                  required
+                  maxLength={60}
+                  placeholder="e.g. 1234567890 or slip number"
+                  value={draft.paymentRef ?? ""}
+                  onChange={(e) => setDraft({ ...draft, paymentRef: e.target.value })}
+                />
+              </label>
+            </>
           ) : null}
         </div>
         <aside className="review">
@@ -615,6 +634,7 @@ function OrderJourney({ order }: { order: OrderView }) {
         <span>Placed {created}</span>
         <span>
           {order.paymentMethod} · {order.paymentStatus}
+          {order.paymentRef ? ` · ${order.paymentRef}` : ""}
         </span>
       </div>
       <div className="parcel-items">
