@@ -429,6 +429,9 @@ function OrderRows({ rows, onOrder }: { rows: OrderView[]; onOrder: (o: OrderVie
           <span className="state" data-state={o.status}>
             {o.status}
           </span>
+          <span className="state" data-pay={o.paymentStatus}>
+            {o.paymentStatus}
+          </span>
           <span aria-hidden="true">↗</span>
         </button>
       ))}

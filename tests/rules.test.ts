@@ -4,8 +4,12 @@ import {
   deliveryFor,
   isOpenOrder,
   sellingPrice,
+  canTransitionPayment,
+  isPaymentMethod,
   FREE_DELIVERY_AT,
   DELIVERY_FEE,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
 } from "../src/lib/pricing";
 import { reportFor, businessDay } from "../src/lib/report";
 import type { OrderView } from "../src/lib/types";
@@ -51,6 +55,29 @@ describe("isOpenOrder", () => {
   });
 });
 
+describe("payment rules", () => {
+  it("only accepts the supported methods", () => {
+    for (const m of PAYMENT_METHODS) expect(isPaymentMethod(m)).toBe(true);
+    expect(isPaymentMethod("cod")).toBe(false);
+    expect(isPaymentMethod("Card")).toBe(false);
+    expect(isPaymentMethod(undefined)).toBe(false);
+  });
+
+  it("allows only Unpaid → Paid → Refunded", () => {
+    expect(canTransitionPayment("Unpaid", "Paid")).toBe(true);
+    expect(canTransitionPayment("Paid", "Refunded")).toBe(true);
+    expect(canTransitionPayment("Unpaid", "Refunded")).toBe(false);
+    expect(canTransitionPayment("Paid", "Unpaid")).toBe(false);
+    expect(canTransitionPayment("Refunded", "Paid")).toBe(false);
+  });
+
+  it("rejects no-ops and unknown targets", () => {
+    for (const s of PAYMENT_STATUSES) expect(canTransitionPayment(s, s)).toBe(false);
+    expect(canTransitionPayment("Unpaid", "Cancelled")).toBe(false);
+    expect(canTransitionPayment("Unpaid", "")).toBe(false);
+  });
+});
+
 describe("businessDay", () => {
   it("groups by Pakistan calendar date", () => {
     expect(businessDay(new Date("2026-12-19T20:00:00Z"))).toBe("2026-12-20");
@@ -69,6 +96,8 @@ const order = (overrides: Partial<OrderView> = {}): OrderView =>
     total: 1051,
     delivery: 250,
     status: "Placed",
+    paymentMethod: "COD",
+    paymentStatus: "Unpaid",
     items: [
       {
         variant: "v1",

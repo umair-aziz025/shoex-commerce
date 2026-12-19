@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   couponSavings as computeCouponSavings,
   deliveryFor,
+  isPaymentMethod,
   MAX_BAG_LINES,
   MAX_QTY_PER_VARIANT,
 } from "@/lib/pricing";
@@ -140,6 +141,7 @@ export type PlaceOrderInput = QuoteInput & {
   phone?: unknown;
   city?: unknown;
   address?: unknown;
+  paymentMethod?: unknown;
   expectedTotal?: number;
 };
 
@@ -153,6 +155,14 @@ export async function placeOrder(input: PlaceOrderInput, userId: string) {
   if (!name || !phone || !city || !address) {
     throw new BagError("Complete delivery details and choose at least one product.");
   }
+  // Missing means the default (cash on delivery); anything else must be a known method.
+  const paymentMethod =
+    input.paymentMethod === undefined || input.paymentMethod === null || input.paymentMethod === ""
+      ? "COD"
+      : isPaymentMethod(input.paymentMethod)
+        ? input.paymentMethod
+        : null;
+  if (!paymentMethod) throw new BagError("Choose a valid payment method.");
 
   // A stale session can carry a user id that no longer exists in the database.
   const account = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
@@ -206,6 +216,7 @@ export async function placeOrder(input: PlaceOrderInput, userId: string) {
             address,
             total: quote.total,
             delivery: quote.delivery,
+            paymentMethod,
             items: JSON.stringify(lines),
             coupon: quote.coupon,
             couponSavings: quote.coupon_savings,
@@ -227,7 +238,7 @@ export async function placeOrder(input: PlaceOrderInput, userId: string) {
     throw error;
   }
 
-  return { id, ...quote };
+  return { id, paymentMethod, ...quote };
 }
 
 export function mapOrder(o: {
@@ -240,6 +251,8 @@ export function mapOrder(o: {
   total: number;
   delivery: number;
   status: string;
+  paymentMethod: string;
+  paymentStatus: string;
   items: string;
   created: Date;
   coupon: string;
@@ -256,6 +269,8 @@ export function mapOrder(o: {
     total: o.total,
     delivery: o.delivery,
     status: o.status,
+    paymentMethod: o.paymentMethod,
+    paymentStatus: o.paymentStatus,
     items: JSON.parse(o.items),
     created: o.created.toISOString().replace("T", " ").slice(0, 19),
     coupon: o.coupon,

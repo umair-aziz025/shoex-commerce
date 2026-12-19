@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Icon, money } from "@/lib/ui";
 import { useModal } from "@/components/ModalProvider";
 import { useStore } from "@/components/StoreProvider";
-import { FREE_DELIVERY_AT } from "@/lib/pricing";
+import { FREE_DELIVERY_AT, PAYMENT_METHODS } from "@/lib/pricing";
 import type { CartItem, OrderLine, OrderView, ProductView, QuoteView } from "@/lib/types";
 
 type Line = { variant: string; qty: number; p?: ProductView; v?: ProductView["variants"][number] };
@@ -39,6 +39,9 @@ export function BagPanel({ catalog, onBrowse }: { catalog: ProductView[]; onBrow
         <div className="bill">
           <div>
             Reference <span>{receipt.id}</span>
+          </div>
+          <div>
+            Payment <span>{receipt.paymentMethod} · {receipt.paymentStatus}</span>
           </div>
         </div>
         <Bill
@@ -331,6 +334,8 @@ function Checkout({
         delivery: data.delivery,
         coupon: data.coupon,
         couponSavings: data.coupon_savings,
+        paymentMethod: data.paymentMethod,
+        paymentStatus: "Unpaid",
         items: lines.map((x) => ({
           variant: x.variant,
           name: x.p?.name ?? "",
@@ -377,6 +382,25 @@ function Checkout({
             Delivery address
             <textarea name="address" required maxLength={400} rows={2} placeholder="House number, street and area" value={draft.address ?? ""} onChange={(e) => setDraft({ ...draft, address: e.target.value })} />
           </label>
+          <fieldset className="pay-methods">
+            <legend>Payment method</legend>
+            {PAYMENT_METHODS.map((m) => (
+              <label key={m} className="pay-option">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value={m}
+                  required
+                  checked={(draft.paymentMethod ?? "COD") === m}
+                  onChange={() => setDraft({ ...draft, paymentMethod: m })}
+                />
+                <span>
+                  {m}
+                  {m === "COD" ? " · pay the rider on delivery" : " · transfer first, admin confirms"}
+                </span>
+              </label>
+            ))}
+          </fieldset>
         </div>
         <aside className="review">
           <h3>Order summary</h3>
@@ -418,7 +442,7 @@ function Checkout({
             <Bill subtotal={active.subtotal} delivery={active.delivery} lines={lines} coupon={active.coupon} coupon_savings={active.coupon_savings} />
           </div>
           <p className="demo-pay">
-            <Icon name="track" /> Cash on delivery · Demo only
+            <Icon name="track" /> {draft.paymentMethod === "Bank transfer" ? "Bank transfer · confirmed by admin" : "Cash on delivery · Demo only"}
           </p>
           <p id="formError" className="order-error" role="alert">
             {error}
@@ -561,6 +585,9 @@ function OrderJourney({ order }: { order: OrderView }) {
       <div className="parcel-info">
         <strong>{order.id}</strong>
         <span>Placed {created}</span>
+        <span>
+          {order.paymentMethod} · {order.paymentStatus}
+        </span>
       </div>
       <div className="parcel-items">
         {order.items.map((item, i) => (

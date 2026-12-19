@@ -78,6 +78,8 @@ model Order {
   total         Int
   delivery      Int
   status        String   @default("Placed")
+  paymentMethod String   @default("COD") // COD | Bank transfer
+  paymentStatus String   @default("Unpaid") // Unpaid | Paid | Refunded
   items         String // JSON array of order lines
   created       DateTime @default(now())
   coupon        String   @default("")

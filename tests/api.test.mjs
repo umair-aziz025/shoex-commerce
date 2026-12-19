@@ -115,6 +115,33 @@ assert.equal((await request("/api/admin/order", { id: order.id, status: "Cancell
 assert.equal(await stockOf(v.id), initialStock);
 console.log("PASS: checkout, order tracking ownership, stock and cancellation restore");
 
+// --- payment method and payment state ------------------------------------
+assert.equal(
+  (await request("/api/order", { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Card", items: [{ variant: v.id, qty: 1 }] }, "POST", customer))[0],
+  400,
+);
+let [, paidOrder] = await request(
+  "/api/order",
+  { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Bank transfer", items: [{ variant: v.id, qty: 1 }] },
+  "POST",
+  customer,
+);
+assert.equal(paidOrder.paymentMethod, "Bank transfer");
+const tracked = (await request("/api/track?id=" + paidOrder.id, null, "GET", customer))[1];
+assert.equal(tracked.paymentMethod, "Bank transfer");
+assert.equal(tracked.paymentStatus, "Unpaid");
+// Invalid or skipping transitions are rejected.
+assert.equal((await request("/api/admin/order", { id: paidOrder.id, paymentStatus: "Refunded" }, "POST", admin))[0], 400);
+assert.equal((await request("/api/admin/order", { id: paidOrder.id, paymentStatus: "Bogus" }, "POST", admin))[0], 400);
+assert.equal((await request("/api/admin/order", { id: paidOrder.id, paymentStatus: "Paid" }, "POST", customer))[0], 403);
+assert.equal((await request("/api/admin/order", { id: paidOrder.id, paymentStatus: "Paid" }, "POST", admin))[0], 200);
+assert.equal((await request("/api/admin/order", { id: paidOrder.id, paymentStatus: "Unpaid" }, "POST", admin))[0], 400);
+assert.equal((await request("/api/track?id=" + paidOrder.id, null, "GET", customer))[1].paymentStatus, "Paid");
+// Cancelling a paid order refunds it.
+assert.equal((await request("/api/admin/order", { id: paidOrder.id, status: "Cancelled" }, "POST", admin))[0], 200);
+assert.equal((await request("/api/track?id=" + paidOrder.id, null, "GET", customer))[1].paymentStatus, "Refunded");
+console.log("PASS: payment method validation, payment transitions, authorization and refund on cancel");
+
 // --- product CRUD and validation -----------------------------------------
 let [c, p] = await request(
   "/api/admin/product",

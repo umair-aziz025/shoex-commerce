@@ -346,6 +346,13 @@
 .review .line-card img{border-radius:10px}
 .review .bill{margin:10px 0 20px}
 .demo-pay{margin-bottom:18px}
+.pay-methods{border:0;padding:0;margin:18px 0 0;display:grid;gap:9px}
+.pay-methods legend{padding:0;margin-bottom:7px;font-size:15px;font-weight:700}
+.pay-option{display:flex;align-items:center;gap:11px;margin:0;padding:13px 15px;border:1px solid #444;border-radius:12px;cursor:pointer;transition:border-color .2s,background .2s}
+.pay-option:hover{border-color:#6b625a}
+.pay-option:has(input:checked){border-color:var(--orange);background:#ff510b14}
+.pay-option input{width:18px;height:18px;flex:none;accent-color:var(--orange);margin:0}
+.pay-option span{font-size:15px;font-weight:400;color:#d8d4ce}
 .order-error:not(:empty){margin:0 0 14px}
 .purchase-panel.receipt{max-width:520px;text-align:center}
 .receipt h2{font-size:44px}
@@ -495,6 +502,8 @@
 .state{justify-self:start;font-size:14px;color:#ffb388;background:#ff59151c;border-radius:24px;padding:7px 12px}
 .state[data-state=Delivered]{background:#6be59b18;color:#8fe2af}
 .state[data-state=Cancelled]{background:#ffffff0d;color:#bbb}
+.state[data-pay=Paid]{background:#6be59b18;color:#8fe2af;margin-left:6px}
+.state[data-pay=Refunded]{background:#ffffff0d;color:#bbb;margin-left:6px}
 .sku-row{grid-template-columns:2fr .8fr .9fr auto}
 .sku-actions{justify-content:flex-end}
 .alert-line{grid-column:1/-1;color:#ffab76;font-size:14px}
