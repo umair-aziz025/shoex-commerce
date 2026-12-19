@@ -5,6 +5,7 @@ import { Icon, money } from "@/lib/ui";
 import { useModal } from "@/components/ModalProvider";
 import { useStore } from "@/components/StoreProvider";
 import { FREE_DELIVERY_AT, PAYMENT_METHODS } from "@/lib/pricing";
+import { BANK_TRANSFER } from "@/lib/bank";
 import type { CartItem, OrderLine, OrderView, ProductView, QuoteView } from "@/lib/types";
 
 type Line = { variant: string; qty: number; p?: ProductView; v?: ProductView["variants"][number] };
@@ -44,6 +45,7 @@ export function BagPanel({ catalog, onBrowse }: { catalog: ProductView[]; onBrow
             Payment <span>{receipt.paymentMethod} · {receipt.paymentStatus}</span>
           </div>
         </div>
+        {receipt.paymentMethod === "Bank transfer" ? <BankDetails amount={receipt.total} /> : null}
         <Bill
           subtotal={receipt.total - receipt.delivery + receipt.couponSavings}
           delivery={receipt.delivery}
@@ -401,6 +403,9 @@ function Checkout({
               </label>
             ))}
           </fieldset>
+          {draft.paymentMethod === "Bank transfer" ? (
+            <BankDetails amount={quote ? quote.total : subtotal + delivery} />
+          ) : null}
         </div>
         <aside className="review">
           <h3>Order summary</h3>
@@ -452,6 +457,29 @@ function Checkout({
           </button>
         </aside>
       </form>
+    </div>
+  );
+}
+
+function BankDetails({ amount }: { amount: number }) {
+  return (
+    <div className="bank-box">
+      <strong>Transfer to</strong>
+      <dl>
+        <dt>Bank</dt>
+        <dd>{BANK_TRANSFER.bank}</dd>
+        <dt>Account title</dt>
+        <dd>{BANK_TRANSFER.title}</dd>
+        <dt>Account number</dt>
+        <dd>{BANK_TRANSFER.account}</dd>
+        <dt>IBAN</dt>
+        <dd>{BANK_TRANSFER.iban}</dd>
+        <dt>Branch</dt>
+        <dd>{BANK_TRANSFER.branch}</dd>
+      </dl>
+      <small>
+        Transfer {money(amount)} and keep the slip. Your order stays Unpaid until the admin confirms the payment.
+      </small>
     </div>
   );
 }

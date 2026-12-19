@@ -353,6 +353,12 @@
 .pay-option:has(input:checked){border-color:var(--orange);background:#ff510b14}
 .pay-option input{width:18px;height:18px;flex:none;accent-color:var(--orange);margin:0}
 .pay-option span{font-size:15px;font-weight:400;color:#d8d4ce}
+.bank-box{margin-top:14px;padding:16px;border:1px dashed #5c554e;border-radius:12px;background:#1b1b1b;font-size:14px}
+.bank-box strong{display:block;margin-bottom:10px;color:#fff9ef}
+.bank-box dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 10px}
+.bank-box dt{color:#a9a49d}
+.bank-box dd{margin:0;color:#fff9ef;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bank-box small{color:#c5c2bd;line-height:1.45}
 .order-error:not(:empty){margin:0 0 14px}
 .purchase-panel.receipt{max-width:520px;text-align:center}
 .receipt h2{font-size:44px}
