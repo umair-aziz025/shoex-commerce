@@ -1,0 +1,91 @@
+// shoeX data model. Mirrors the original D1/SQLite schema (drizzle/) on PostgreSQL.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Meta {
+  key   String @id
+  value String
+}
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  name         String?
+  passwordHash String
+  role         String  @default("customer") // customer | admin
+  orders       Order[]
+
+  @@index([role])
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  name        String
+  category    String
+  description String
+  price       Int
+  image       String
+  active      Boolean   @default(true)
+  created     DateTime  @default(now())
+  gallery     String    @default("[]") // JSON array of image URLs
+  discount    Int       @default(0)
+  variants    Variant[]
+
+  @@index([active])
+  @@index([category])
+}
+
+model Variant {
+  id        String  @id // "<productId>-<size>-<color>" (URL encoded)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size      String
+  color     String
+  stock     Int     @default(0)
+
+  @@unique([productId, size, color])
+  @@index([productId])
+}
+
+model Coupon {
+  id            String  @id @default(cuid())
+  code          String  @unique
+  percent       Int
+  active        Boolean @default(true)
+  expiresAt     BigInt? // unix seconds
+  minimum       Int     @default(0)
+  customerLimit Int     @default(0)
+  revision      Int     @default(1)
+  featured      Boolean @default(false)
+  orders        Order[]
+
+  @@index([featured, active])
+}
+
+model Order {
+  id            String   @id // "SX-XXXXXXXXXXXX"
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  name          String
+  phone         String
+  city          String
+  address       String
+  total         Int
+  delivery      Int
+  status        String   @default("Placed")
+  items         String // JSON array of order lines
+  created       DateTime @default(now())
+  coupon        String   @default("")
+  couponSavings Int      @default(0)
+  couponId      String?
+  couponRef     Coupon?  @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  @@index([userId, created])
+  @@index([couponId, userId, status])
+  @@index([status])
+}
