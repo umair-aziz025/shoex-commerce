@@ -28,7 +28,7 @@
 
 ## 📖 Overview
 
-shoeX is a full-stack footwear and accessories storefront with an animated obsidian, ivory and electric-orange visual identity. It rebuilds the original shoeX interface using the Next.js App Router, React and TypeScript, pairing an interactive shopping experience with a protected store management dashboard and PostgreSQL persistence.
+shoeX is a full-stack footwear and accessories storefront with an animated obsidian, ivory and electric-orange visual identity. Built with the Next.js App Router, React and TypeScript, it pairs an interactive shopping experience with a protected store management dashboard and PostgreSQL persistence.
 
 Customers can discover collections, choose size and colour variants, save products, manage a shopping bag, redeem coupons and track orders. Store managers can maintain products, inventory, discounts, coupons and order records from a central dashboard.
 
@@ -44,7 +44,7 @@ Customers can discover collections, choose size and colour variants, save produc
 | :---: | :---: |
 | [![Court 02 product with 40% discount, image controls and size selection](docs/screenshots/product.jpg)](docs/screenshots/product.jpg) | [![Admin inventory dashboard with search, stock, discounts and editing controls](docs/screenshots/inventory.jpg)](docs/screenshots/inventory.jpg) |
 
-*Select any screenshot to view it at full size. Product imagery and catalogue data are illustrative demos.*
+*Select any screenshot to view it at full size. Demo catalogue.*
 
 ## 🎨 Campaign Artwork
 
@@ -53,8 +53,6 @@ Customers can discover collections, choose size and colour variants, save produc
   <img src="public/assets/hero-court-stage.webp" width="32%" alt="Court sneaker campaign artwork" />
   <img src="public/assets/hero-terrain-stage.webp" width="32%" alt="Terrain boot campaign artwork" />
 </p>
-
-*Bundled campaign assets, not screenshots of the live application.*
 
 ## ✨ Features
 
@@ -225,7 +223,7 @@ npm run seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The demo catalogue is initialized on the first relevant request. The seed command requires explicitly configured admin credentials and creates a customer only when both customer variables are set. No default account passwords are provided. Choose different strong passwords of at least 12 characters (up to 72 UTF-8 bytes for bcrypt).
+Open [http://localhost:3000](http://localhost:3000). The demo catalogue initializes automatically. Configure your admin credentials before seeding; customer provisioning is optional. Use unique passwords of at least 12 characters and no more than 72 UTF-8 bytes.
 
 ## 🔑 Environment Variables
 
@@ -243,7 +241,7 @@ Copy `.env.example` to `.env` and replace placeholder values with your own. Keep
 | `ADMIN_PASSWORD` | Unique admin password for seeding (required) |
 | `CUSTOMER_EMAIL` | Optional explicitly provisioned customer email; required for API integration tests |
 | `CUSTOMER_PASSWORD` | Unique customer password; required if customer email is set |
-| `SEED_ROTATE_PASSWORDS` | Set to `true` temporarily to rotate a configured existing account password; defaults to false |
+| `SEED_ROTATE_PASSWORDS` | Optional password rotation flag (default: false) |
 | `NEXT_PUBLIC_BANK_NAME` | Optional recipient bank name (public checkout information) |
 | `NEXT_PUBLIC_BANK_ACCOUNT_TITLE` | Recipient account title (public) |
 | `NEXT_PUBLIC_BANK_ACCOUNT_NUMBER` | Receiving account number (public) |
@@ -258,13 +256,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 
 Get Cloudinary credentials from the [Cloudinary Console](https://console.cloudinary.com/). Do not use `NEXT_PUBLIC_` prefixes for these secrets.
 
-Manual bank transfer is disabled unless all five bank variables are set at build time. These specific variables are intentionally public checkout information, not bank login credentials. Set only approved business receiving details and rebuild/redeploy when they change. Never enter banking passwords, PINs or OTPs.
-
-### 🔄 Existing Account Passwords
-
-Updating source code does not reset passwords already stored in PostgreSQL. To rotate a previously seeded account, set its existing email and a new unique password in the relevant environment variables, temporarily set `SEED_ROTATE_PASSWORDS=true`, and run `npm run seed` against the intended database. Then remove the rotation flag and provisioning credentials from the runtime environment if no longer needed. Rotation preserves the existing account ID, role and orders. Existing sessions may remain valid until their normal expiry; rotate `AUTH_SECRET` if all sessions must be invalidated, which signs out existing users.
-
-For production, leave the optional customer variables unset unless intentionally provisioning a customer. Review previously created accounts separately; this script does not delete existing customers.
+To enable manual bank transfer, configure all five public bank variables before building. Use approved receiving details only.
 
 ## 📂 Project Structure
 
@@ -305,16 +297,16 @@ shoex-commerce/
 | `npm run db:migrate` | Create and apply a development migration |
 | `npm run seed` | Provision configured admin and optional customer accounts |
 
-Run the API suite only against a disposable test database, with the application running and `TEST_BASE_URL` pointing to it. Configure both admin and customer credentials, seed the test database, then run the API tests using those same values. Tests may create or modify orders, inventory and coupons.
+Run API tests against a disposable seeded database using `TEST_BASE_URL` and configured admin/customer credentials.
 
 ## 🚀 Deployment
 
 1. Import the GitHub repository into [Vercel](https://vercel.com/).
-2. Create a new PostgreSQL database in the [Neon Console](https://console.neon.tech/) and copy its connection string into `DATABASE_URL` in Vercel. You may use another PostgreSQL provider if preferred. The repository does not contain a live database or credentials.
+2. Create a new PostgreSQL database in the [Neon Console](https://console.neon.tech/) and copy its connection string into `DATABASE_URL` in Vercel. Alternatively, use another PostgreSQL provider.
 3. Configure Cloudinary for persistent uploads; the local filesystem fallback is intended only for development.
 4. Use a build command such as `npx prisma generate && npm run build`.
 5. Apply committed migrations with `npx prisma migrate deploy` against the intended database.
-6. Provision a production admin with explicitly configured credentials; leave optional customer provisioning unset unless needed. Rotate any previously seeded default-password accounts separately.
+6. Provision the admin account using the configured credentials.
 7. Verify authentication, order and coupon validation, image uploads and database backups in staging before launch.
 
 ## 👨‍💻 Author
