@@ -32,7 +32,7 @@ shoeX is a full-stack footwear and accessories storefront with an animated obsid
 
 Customers can discover collections, choose size and colour variants, save products, manage a shopping bag, redeem coupons and track orders. Store managers can maintain products, inventory, discounts, coupons and order records from a central dashboard.
 
-> **Project status:** Demo storefront and commerce workflows. Cash on delivery and manual bank transfer are recorded as payment methods. Bank transfer references and payment status are tracked by the application; they are not independently verified by a payment gateway. Courier tracking is not integrated. Production configuration and security review are required before accepting real orders.
+> **Project status:** Demo storefront and commerce workflows. This repository does not provide a running hosted database; configure your own PostgreSQL instance to run the full-stack application. Cash on delivery and manual bank transfer are recorded as payment methods. Bank transfer references and payment status are tracked by the application; they are not independently verified by a payment gateway. Courier tracking is not integrated. Production configuration and security review are required before accepting real orders.
 
 ## 🎨 Campaign Artwork
 
@@ -192,14 +192,14 @@ The schema also maintains a metadata record for catalogue seeding. Order lines a
 ### 📋 Prerequisites
 
 - Node.js 22 LTS (use a release compatible with Next.js 16 and Prisma 7).
-- npm and an accessible PostgreSQL database.
+- npm and your own accessible PostgreSQL database (local or managed). No hosted database is bundled or required to browse the source code.
 - Optional Cloudinary account for durable product image storage.
 
 ### 📦 Local Installation
 
 ```bash
-git clone https://github.com/umair-aziz025/shoex-nextjs.git
-cd shoex-nextjs
+git clone https://github.com/umair-aziz025/shoex-commerce.git
+cd shoex-commerce
 npm ci
 cp .env.example .env
 ```
@@ -257,7 +257,7 @@ For production, leave the optional customer variables unset unless intentionally
 ## 📂 Project Structure
 
 ```text
-shoex-nextjs/
+shoex-commerce/
 ├── prisma/
 │   ├── migrations/        # Database migration history
 │   ├── schema.prisma      # Commerce data models
@@ -298,7 +298,7 @@ Run the API suite only against a disposable test database, with the application 
 ## 🚀 Deployment
 
 1. Import the GitHub repository into [Vercel](https://vercel.com/).
-2. Provision managed PostgreSQL and configure the environment variables in Vercel.
+2. When ready to deploy, provision PostgreSQL with your preferred provider and configure the environment variables in Vercel. No specific database host is required.
 3. Configure Cloudinary for persistent uploads; the local filesystem fallback is intended only for development.
 4. Use a build command such as `npx prisma generate && npm run build`.
 5. Apply committed migrations with `npx prisma migrate deploy` against the intended database.
