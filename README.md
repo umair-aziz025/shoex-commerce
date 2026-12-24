@@ -229,6 +229,11 @@ Copy `.env.example` to `.env` and replace placeholder values with your own. Keep
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret, server only |
 | `ADMIN_EMAIL` | Admin account email for seeding |
 | `ADMIN_PASSWORD` | Unique admin password for seeding |
+| `NEXT_PUBLIC_BANK_NAME` | Optional recipient bank name (public checkout information) |
+| `NEXT_PUBLIC_BANK_ACCOUNT_TITLE` | Recipient account title (public) |
+| `NEXT_PUBLIC_BANK_ACCOUNT_NUMBER` | Receiving account number (public) |
+| `NEXT_PUBLIC_BANK_IBAN` | Receiving IBAN (public) |
+| `NEXT_PUBLIC_BANK_BRANCH` | Receiving branch (public) |
 
 Generate an authentication secret with:
 
@@ -237,6 +242,8 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 ```
 
 Get Cloudinary credentials from the [Cloudinary Console](https://console.cloudinary.com/). Do not use `NEXT_PUBLIC_` prefixes for these secrets.
+
+Manual bank transfer is disabled unless all five bank variables are set at build time. These specific variables are intentionally public checkout information, not bank login credentials. Set only approved business receiving details and rebuild/redeploy when they change. Never enter banking passwords, PINs or OTPs.
 
 ## 📂 Project Structure
 
@@ -290,7 +297,8 @@ Run the API suite only against a disposable test database, with the application 
 
 ## 🛡️ Production Readiness
 
-- [ ] Remove or externalize hardcoded bank details; confirm approved public payment information.
+- [x] Externalize bank details; bank transfer disabled unless configured.
+- [ ] Confirm approved public receiving details and remove any historic bank values before publication.
 - [ ] Remove or gate demo catalogue/account initialization and rotate any exposed credentials.
 - [ ] Review Git history for secrets and private data before making the repository public.
 - [ ] Configure durable Cloudinary storage and PostgreSQL backups.

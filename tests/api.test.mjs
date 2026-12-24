@@ -120,14 +120,27 @@ assert.equal(
   (await request("/api/order", { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Card", items: [{ variant: v.id, qty: 1 }] }, "POST", customer))[0],
   400,
 );
-let [, paidOrder] = await request(
-  "/api/order",
-  { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Bank transfer", paymentRef: "HBL-778812/TX 90", items: [{ variant: v.id, qty: 1 }] },
-  "POST",
-  customer,
-);
-assert.equal(paidOrder.paymentMethod, "Bank transfer");
-assert.equal(paidOrder.paymentRef, "HBL-778812/TX 90");
+const bankEnabled = [
+  process.env.NEXT_PUBLIC_BANK_NAME,
+  process.env.NEXT_PUBLIC_BANK_ACCOUNT_TITLE,
+  process.env.NEXT_PUBLIC_BANK_ACCOUNT_NUMBER,
+  process.env.NEXT_PUBLIC_BANK_IBAN,
+  process.env.NEXT_PUBLIC_BANK_BRANCH,
+].every((value) => Boolean(value?.trim()));
+const transferInput = { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Bank transfer", paymentRef: "HBL-778812/TX 90", items: [{ variant: v.id, qty: 1 }] };
+const [transferStatus, transferOrder] = await request("/api/order", transferInput, "POST", customer);
+let paidOrder = transferOrder;
+if (bankEnabled) {
+  assert.equal(transferStatus, 200);
+  assert.equal(paidOrder.paymentMethod, "Bank transfer");
+  assert.equal(paidOrder.paymentRef, "HBL-778812/TX 90");
+} else {
+  assert.equal(transferStatus, 400);
+  const [codStatus, codOrder] = await request("/api/order", { ...transferInput, paymentMethod: "COD", paymentRef: "" }, "POST", customer);
+  assert.equal(codStatus, 200);
+  paidOrder = codOrder;
+  assert.equal(paidOrder.paymentMethod, "COD");
+}
 // A transfer needs a plausible reference; COD must not carry one.
 assert.equal(
   (await request("/api/order", { name: "Demo", phone: "03001234567", city: "Jhelum", address: "Test", paymentMethod: "Bank transfer", items: [{ variant: v.id, qty: 1 }] }, "POST", customer))[0],
@@ -142,8 +155,8 @@ assert.equal(
   400,
 );
 const tracked = (await request("/api/track?id=" + paidOrder.id, null, "GET", customer))[1];
-assert.equal(tracked.paymentMethod, "Bank transfer");
-assert.equal(tracked.paymentRef, "HBL-778812/TX 90");
+assert.equal(tracked.paymentMethod, bankEnabled ? "Bank transfer" : "COD");
+assert.equal(tracked.paymentRef, bankEnabled ? "HBL-778812/TX 90" : "");
 assert.equal(tracked.paymentStatus, "Unpaid");
 // Invalid or skipping transitions are rejected.
 assert.equal((await request("/api/admin/order", { id: paidOrder.id, paymentStatus: "Refunded" }, "POST", admin))[0], 400);

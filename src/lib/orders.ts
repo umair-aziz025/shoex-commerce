@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { BANK_TRANSFER_ENABLED } from "@/lib/bank";
 import {
   couponSavings as computeCouponSavings,
   deliveryFor,
@@ -167,6 +168,7 @@ export async function placeOrder(input: PlaceOrderInput, userId: string) {
   // A transfer can only be confirmed against a slip number, so it is required there.
   const paymentRef = clean(input.paymentRef, 60);
   if (paymentMethod === "Bank transfer") {
+    if (!BANK_TRANSFER_ENABLED) throw new BagError("Bank transfer is currently unavailable. Choose cash on delivery.");
     if (!/^[A-Za-z0-9 .\-/]{4,60}$/.test(paymentRef)) {
       throw new BagError("Enter the transfer reference or transaction ID (4–60 letters, digits or dashes).");
     }

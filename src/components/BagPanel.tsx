@@ -5,7 +5,7 @@ import { Icon, money } from "@/lib/ui";
 import { useModal } from "@/components/ModalProvider";
 import { useStore } from "@/components/StoreProvider";
 import { FREE_DELIVERY_AT, PAYMENT_METHODS } from "@/lib/pricing";
-import { BANK_TRANSFER } from "@/lib/bank";
+import { BANK_TRANSFER, BANK_TRANSFER_ENABLED } from "@/lib/bank";
 import type { CartItem, OrderLine, OrderView, ProductView, QuoteView } from "@/lib/types";
 
 type Line = { variant: string; qty: number; p?: ProductView; v?: ProductView["variants"][number] };
@@ -399,12 +399,13 @@ function Checkout({
                   name="paymentMethod"
                   value={m}
                   required
+                  disabled={m === "Bank transfer" && !BANK_TRANSFER_ENABLED}
                   checked={(draft.paymentMethod ?? "COD") === m}
-                  onChange={() => setDraft({ ...draft, paymentMethod: m })}
+                  onChange={() => setDraft({ ...draft, paymentMethod: m, ...(m === "COD" ? { paymentRef: "" } : {}) })}
                 />
                 <span>
                   {m}
-                  {m === "COD" ? " · pay the rider on delivery" : " · transfer first, admin confirms"}
+                  {m === "COD" ? " · pay the rider on delivery" : BANK_TRANSFER_ENABLED ? " · transfer first, admin confirms" : " · temporarily unavailable"}
                 </span>
               </label>
             ))}
@@ -481,6 +482,7 @@ function Checkout({
 }
 
 function BankDetails({ amount }: { amount: number }) {
+  if (!BANK_TRANSFER_ENABLED) return <div className="bank-box">Bank transfer is currently unavailable. Contact the store for assistance.</div>;
   return (
     <div className="bank-box">
       <strong>Transfer to</strong>
@@ -497,7 +499,7 @@ function BankDetails({ amount }: { amount: number }) {
         <dd>{BANK_TRANSFER.branch}</dd>
       </dl>
       <small>
-        Transfer {money(amount)} and keep the slip. Your order stays Unpaid until the admin confirms the payment.
+        Amount: {money(amount)}. Do not send money for test orders. For real orders, keep the slip; the admin must confirm payment.
       </small>
     </div>
   );
