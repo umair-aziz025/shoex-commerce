@@ -20,7 +20,7 @@
   <img alt="Vitest" src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" />
 </p>
 
-[Features](#-features) · [Architecture](#-architecture-overview) · [Quick Start](#-quick-start) · [Deployment](#-deployment)
+[Screenshots](#-screenshots) · [Features](#-features) · [Architecture](#-architecture-overview) · [Quick Start](#-quick-start) · [Deployment](#-deployment)
 
 </div>
 
@@ -33,6 +33,22 @@ shoeX is a full-stack footwear and accessories storefront with an animated obsid
 Customers can discover collections, choose size and colour variants, save products, manage a shopping bag, redeem coupons and track orders. Store managers can maintain products, inventory, discounts, coupons and order records from a central dashboard.
 
 > **Project status:** Demo storefront and commerce workflows. This repository does not provide a running hosted database; configure a new PostgreSQL instance (Neon recommended) to run the full-stack application. Cash on delivery and manual bank transfer are recorded as payment methods. Bank transfer references and payment status are tracked by the application; they are not independently verified by a payment gateway. Courier tracking is not integrated. Production configuration and security review are required before accepting real orders.
+
+## 📸 Screenshots
+
+> Captures from the original shoeX storefront ([Shoex-Store](https://github.com/umair-aziz025/Shoex-Store)) showing the visual design and demo workflows carried into this Next.js rebuild. They are reference screenshots from the earlier implementation, not fresh captures of the current deployment.
+
+### 🏠 Cinematic Storefront
+
+[![Urban X-01 hero campaign with collection switcher and floating navigation](docs/screenshots/store.jpg)](docs/screenshots/store.jpg)
+
+### 🛍️ Product Experience & Admin Inventory
+
+| Product quick view | Inventory management |
+| :---: | :---: |
+| [![Court 02 product with 40% discount, image controls and size selection](docs/screenshots/product.jpg)](docs/screenshots/product.jpg) | [![Admin inventory dashboard with search, stock, discounts and editing controls](docs/screenshots/inventory.jpg)](docs/screenshots/inventory.jpg) |
+
+*Select any screenshot to view it at full size. Product imagery and catalogue data are illustrative demos.*
 
 ## 🎨 Campaign Artwork
 
