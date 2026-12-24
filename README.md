@@ -36,8 +36,6 @@ Customers can discover collections, choose size and colour variants, save produc
 
 ## 📸 Screenshots
 
-> Captures from the original shoeX storefront ([Shoex-Store](https://github.com/umair-aziz025/Shoex-Store)) showing the visual design and demo workflows carried into this Next.js rebuild. They are reference screenshots from the earlier implementation, not fresh captures of the current deployment.
-
 ### 🏠 Cinematic Storefront
 
 [![Urban X-01 hero campaign with collection switcher and floating navigation](docs/screenshots/store.jpg)](docs/screenshots/store.jpg)
