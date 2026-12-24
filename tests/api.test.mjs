@@ -1,6 +1,7 @@
 /**
  * End-to-end API checks ported from the original app's scripts/test.mjs.
- * Requires the app to be running with a fresh database:
+ * Requires the app to be running with a fresh database and explicitly configured
+ * ADMIN_EMAIL, ADMIN_PASSWORD, CUSTOMER_EMAIL, CUSTOMER_PASSWORD:
  *
  *   DATABASE_URL=... npx prisma db push --force-reset && npm run seed
  *   DATABASE_URL=... TEST_BASE_URL=http://localhost:3000 npm run test:api
@@ -9,8 +10,14 @@ import assert from "node:assert/strict";
 import "dotenv/config";
 
 const BASE = process.env.TEST_BASE_URL ?? "http://localhost:3000";
-const ADMIN = { email: process.env.ADMIN_EMAIL ?? "[REDACTED]", password: process.env.ADMIN_PASSWORD ?? "[REDACTED]" };
-const CUSTOMER = { email: "[REDACTED]", password: "[REDACTED]" };
+function credentials(prefix) {
+  const email = process.env[`${prefix}_EMAIL`]?.trim().toLowerCase();
+  const password = process.env[`${prefix}_PASSWORD`];
+  assert.ok(email && password, `Configure ${prefix}_EMAIL and ${prefix}_PASSWORD and seed the test database before running API tests.`);
+  return { email, password };
+}
+const ADMIN = credentials("ADMIN");
+const CUSTOMER = credentials("CUSTOMER");
 
 /** Signs in through Auth.js credentials and returns a cookie header. */
 async function signIn({ email, password }) {

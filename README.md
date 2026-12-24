@@ -213,7 +213,7 @@ npm run seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The demo catalogue is initialized on the first relevant request. The seed command provisions the admin and a known demo customer; use it only against a development database until the demo-account provisioning is removed or gated. Set a unique admin password before seeding.
+Open [http://localhost:3000](http://localhost:3000). The demo catalogue is initialized on the first relevant request. The seed command requires explicitly configured admin credentials and creates a customer only when both customer variables are set. No default account passwords are provided. Choose different strong passwords of at least 12 characters (up to 72 UTF-8 bytes for bcrypt).
 
 ## 🔑 Environment Variables
 
@@ -228,7 +228,10 @@ Copy `.env.example` to `.env` and replace placeholder values with your own. Keep
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret, server only |
 | `ADMIN_EMAIL` | Admin account email for seeding |
-| `ADMIN_PASSWORD` | Unique admin password for seeding |
+| `ADMIN_PASSWORD` | Unique admin password for seeding (required) |
+| `CUSTOMER_EMAIL` | Optional explicitly provisioned customer email; required for API integration tests |
+| `CUSTOMER_PASSWORD` | Unique customer password; required if customer email is set |
+| `SEED_ROTATE_PASSWORDS` | Set to `true` temporarily to rotate a configured existing account password; defaults to false |
 | `NEXT_PUBLIC_BANK_NAME` | Optional recipient bank name (public checkout information) |
 | `NEXT_PUBLIC_BANK_ACCOUNT_TITLE` | Recipient account title (public) |
 | `NEXT_PUBLIC_BANK_ACCOUNT_NUMBER` | Receiving account number (public) |
@@ -245,6 +248,12 @@ Get Cloudinary credentials from the [Cloudinary Console](https://console.cloudin
 
 Manual bank transfer is disabled unless all five bank variables are set at build time. These specific variables are intentionally public checkout information, not bank login credentials. Set only approved business receiving details and rebuild/redeploy when they change. Never enter banking passwords, PINs or OTPs.
 
+### 🔄 Existing Account Passwords
+
+Updating source code does not reset passwords already stored in PostgreSQL. To rotate a previously seeded account, set its existing email and a new unique password in the relevant environment variables, temporarily set `SEED_ROTATE_PASSWORDS=true`, and run `npm run seed` against the intended database. Then remove the rotation flag and provisioning credentials from the runtime environment if no longer needed. Rotation preserves the existing account ID, role and orders. Existing sessions may remain valid until their normal expiry; rotate `AUTH_SECRET` if all sessions must be invalidated, which signs out existing users.
+
+For production, leave the optional customer variables unset unless intentionally provisioning a customer. Review previously created accounts separately; this script does not delete existing customers.
+
 ## 📂 Project Structure
 
 ```text
@@ -252,7 +261,8 @@ shoex-nextjs/
 ├── prisma/
 │   ├── migrations/        # Database migration history
 │   ├── schema.prisma      # Commerce data models
-│   └── seed.ts            # Account provisioning
+│   ├── seed.ts            # Account provisioning
+│   └── seed-config.ts     # Explicit credential validation
 ├── public/assets/         # Campaign and catalogue artwork
 ├── src/
 │   ├── app/
@@ -281,9 +291,9 @@ shoex-nextjs/
 | `npm run test:api` | Run API tests against a running app |
 | `npm run db:push` | Sync schema to a development database |
 | `npm run db:migrate` | Create and apply a development migration |
-| `npm run seed` | Provision admin and demo customer accounts |
+| `npm run seed` | Provision configured admin and optional customer accounts |
 
-Run the API suite only against a disposable test database, with the application running and `TEST_BASE_URL` pointing to it. Tests may create or modify orders, inventory and coupons.
+Run the API suite only against a disposable test database, with the application running and `TEST_BASE_URL` pointing to it. Configure both admin and customer credentials, seed the test database, then run the API tests using those same values. Tests may create or modify orders, inventory and coupons.
 
 ## 🚀 Deployment
 
@@ -292,19 +302,21 @@ Run the API suite only against a disposable test database, with the application 
 3. Configure Cloudinary for persistent uploads; the local filesystem fallback is intended only for development.
 4. Use a build command such as `npx prisma generate && npm run build`.
 5. Apply committed migrations with `npx prisma migrate deploy` against the intended database.
-6. Provision a production admin securely, without enabling the demo customer or default passwords.
+6. Provision a production admin with explicitly configured credentials; leave optional customer provisioning unset unless needed. Rotate any previously seeded default-password accounts separately.
 7. Verify authentication, order and coupon validation, image uploads and database backups in staging before launch.
 
 ## 🛡️ Production Readiness
 
 - [x] Externalize bank details; bank transfer disabled unless configured.
 - [ ] Confirm approved public receiving details and remove any historic bank values before publication.
-- [ ] Remove or gate demo catalogue/account initialization and rotate any exposed credentials.
+- [x] Remove default account credentials and make customer provisioning opt-in.
+- [ ] Review existing database accounts, rotate previously seeded passwords, and review demo catalogue initialization.
 - [ ] Review Git history for secrets and private data before making the repository public.
 - [ ] Configure durable Cloudinary storage and PostgreSQL backups.
 - [ ] Review dependency security, authentication rate limits, admin permissions and logging.
 - [ ] Add appropriate store policies, delivery rules, and payment verification procedures.
-- [ ] Confirm rights to all product imagery and decide whether to grant a source-code license.
+- [x] Add proprietary All Rights Reserved notice for original shoeX code.
+- [ ] Confirm rights to all product imagery and preserve applicable third-party licenses.
 
 ## 🗺️ Roadmap
 
@@ -319,4 +331,4 @@ Run the API suite only against a disposable test database, with the application 
 
 ## 📄 License
 
-No standalone project license was found in the repository at the time of this documentation update. The project should not be treated as open source until the owner selects and publishes an appropriate license.
+Copyright © 2026 Umair Aziz. All rights reserved. Original proprietary shoeX code is governed by the [LICENSE](LICENSE) notice. Third-party dependencies and assets retain their respective licenses.
