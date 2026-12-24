@@ -32,8 +32,6 @@ shoeX is a full-stack footwear and accessories storefront with an animated obsid
 
 Customers can discover collections, choose size and colour variants, save products, manage a shopping bag, redeem coupons and track orders. Store managers can maintain products, inventory, discounts, coupons and order records from a central dashboard.
 
-> **Project status:** Demo storefront and commerce workflows. This repository does not provide a running hosted database; configure a new PostgreSQL instance (Neon recommended) to run the full-stack application. Cash on delivery and manual bank transfer are recorded as payment methods. Bank transfer references and payment status are tracked by the application; they are not independently verified by a payment gateway. Courier tracking is not integrated. Production configuration and security review are required before accepting real orders.
-
 ## 📸 Screenshots
 
 ### 🏠 Cinematic Storefront
