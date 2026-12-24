@@ -32,7 +32,7 @@ shoeX is a full-stack footwear and accessories storefront with an animated obsid
 
 Customers can discover collections, choose size and colour variants, save products, manage a shopping bag, redeem coupons and track orders. Store managers can maintain products, inventory, discounts, coupons and order records from a central dashboard.
 
-> **Project status:** Demo storefront and commerce workflows. This repository does not provide a running hosted database; configure your own PostgreSQL instance to run the full-stack application. Cash on delivery and manual bank transfer are recorded as payment methods. Bank transfer references and payment status are tracked by the application; they are not independently verified by a payment gateway. Courier tracking is not integrated. Production configuration and security review are required before accepting real orders.
+> **Project status:** Demo storefront and commerce workflows. This repository does not provide a running hosted database; configure a new PostgreSQL instance (Neon recommended) to run the full-stack application. Cash on delivery and manual bank transfer are recorded as payment methods. Bank transfer references and payment status are tracked by the application; they are not independently verified by a payment gateway. Courier tracking is not integrated. Production configuration and security review are required before accepting real orders.
 
 ## 🎨 Campaign Artwork
 
@@ -87,7 +87,7 @@ Customers can discover collections, choose size and colour variants, save produc
 | Validation | Zod |
 | Media storage | Cloudinary; local filesystem for development |
 | Testing | Vitest, Node.js API integration tests |
-| Deployment target | Vercel and managed PostgreSQL |
+| Deployment target | Vercel and Neon PostgreSQL (or another PostgreSQL provider) |
 
 ## 🏗️ Architecture Overview
 
@@ -192,7 +192,7 @@ The schema also maintains a metadata record for catalogue seeding. Order lines a
 ### 📋 Prerequisites
 
 - Node.js 22 LTS (use a release compatible with Next.js 16 and Prisma 7).
-- npm and your own accessible PostgreSQL database (local or managed). No hosted database is bundled or required to browse the source code.
+- npm and an accessible PostgreSQL database. [Neon](https://neon.tech/) is the recommended hosted provider; local PostgreSQL also works.
 - Optional Cloudinary account for durable product image storage.
 
 ### 📦 Local Installation
@@ -221,7 +221,7 @@ Copy `.env.example` to `.env` and replace placeholder values with your own. Keep
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection URL |
+| `DATABASE_URL` | PostgreSQL connection URL (Neon pooled connection string recommended for deployment) |
 | `AUTH_SECRET` | Strong random Auth.js signing secret |
 | `AUTH_TRUST_HOST` | Proxy/trusted host configuration |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary product environment name |
@@ -298,7 +298,7 @@ Run the API suite only against a disposable test database, with the application 
 ## 🚀 Deployment
 
 1. Import the GitHub repository into [Vercel](https://vercel.com/).
-2. When ready to deploy, provision PostgreSQL with your preferred provider and configure the environment variables in Vercel. No specific database host is required.
+2. Create a new PostgreSQL database in the [Neon Console](https://console.neon.tech/) and copy its connection string into `DATABASE_URL` in Vercel. You may use another PostgreSQL provider if preferred. The repository does not contain a live database or credentials.
 3. Configure Cloudinary for persistent uploads; the local filesystem fallback is intended only for development.
 4. Use a build command such as `npx prisma generate && npm run build`.
 5. Apply committed migrations with `npx prisma migrate deploy` against the intended database.
