@@ -319,26 +319,6 @@ Run the API suite only against a disposable test database, with the application 
 6. Provision a production admin with explicitly configured credentials; leave optional customer provisioning unset unless needed. Rotate any previously seeded default-password accounts separately.
 7. Verify authentication, order and coupon validation, image uploads and database backups in staging before launch.
 
-## 🛡️ Production Readiness
-
-- [x] Externalize bank details; bank transfer disabled unless configured.
-- [ ] Confirm approved public receiving details and remove any historic bank values before publication.
-- [x] Remove default account credentials and make customer provisioning opt-in.
-- [ ] Review existing database accounts, rotate previously seeded passwords, and review demo catalogue initialization.
-- [ ] Review Git history for secrets and private data before making the repository public.
-- [ ] Configure durable Cloudinary storage and PostgreSQL backups.
-- [ ] Review dependency security, authentication rate limits, admin permissions and logging.
-- [ ] Add appropriate store policies, delivery rules, and payment verification procedures.
-- [x] Add proprietary All Rights Reserved notice for original shoeX code.
-- [ ] Confirm rights to all product imagery and preserve applicable third-party licenses.
-
-## 🗺️ Roadmap
-
-- Optional payment-gateway integration and verified payment webhooks.
-- Courier integration and shipment notifications.
-- Production account provisioning, monitoring and checkout hardening.
-- Automated deployment checks and expanded browser-based integration tests.
-
 ## 👨‍💻 Author
 
 **Umair Aziz** — [GitHub](https://github.com/umair-aziz025)
